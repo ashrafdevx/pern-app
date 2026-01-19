@@ -1,0 +1,147 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider   = "prisma-client"
+  output     = "../generated/prisma"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model: Represents a registered user in the social app.
+// Each user has a unique email and Clerk ID for authentication.
+// Relations: One-to-many with Posts, Comments, Likes.
+// Many-to-many self-relation for following/followers via Followers model.
+// One-to-many with Notifications (received and created).
+model User {
+  id        String   @id @default(cuid()) // Unique ID, auto-generated
+  username  String // User's display name
+  email     String   @unique // Unique email for login
+  clerkId   String   @unique // Clerk authentication ID
+  image     String? // Profile image URL (optional)
+  profile   String? // Profile description (optional)
+  bio       String? // Short bio (optional)
+  location  String? // User's location (optional)
+  website   String? // Personal website (optional)
+  createdAt DateTime @default(now()) // Account creation timestamp
+  updatedAt DateTime @updatedAt // Last update timestamp
+
+  // Relations
+  posts    Post[] // Posts authored by this user
+  comments Comment[] // Comments made by this user
+  likes    Like[] // Likes given by this user
+
+  followers Followers[] @relation("Following") // Users who follow this user
+  following Followers[] @relation("Followers") // Users this user follows
+
+  notifications        Notification[] @relation("userNotifications") // Notifications received
+  notificationsCreated Notification[] @relation("NotificationsCreated") // Notifications sent
+}
+
+// Post model: Represents a post/content shared by a user.
+// Relations: Belongs to one User (author), has many Comments, Likes, and Notifications.
+model Post {
+  id        String   @id @default(cuid()) // Unique post ID
+  content   String // The post text/content
+  authorId  String // Foreign key to User
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade) // Author of the post
+  createdAt DateTime @default(now()) // Post creation time
+  updatedAt DateTime @updatedAt // Last edit time
+
+  // Relations
+  liked         Like[] // Likes on this post
+  comments      Comment[] // Comments on this post
+  notifications Notification[] // Notifications related to this post
+}
+
+// Comment model: Represents a comment on a post.
+// Relations: Belongs to one User (author) and one Post.
+// Can trigger Notifications.
+model Comment {
+  id        String   @id @default(cuid()) // Unique comment ID
+  content   String // Comment text
+  createdAt DateTime @default(now()) // Comment creation time
+  updatedAt DateTime @updatedAt // Last edit time
+  authorId  String // Foreign key to User
+  postId    String // Foreign key to Post
+
+  // Relations
+  post          Post           @relation(fields: [postId], references: [id], onDelete: Cascade) // Post being commented on
+  author        User           @relation(fields: [authorId], references: [id], onDelete: Cascade) // User who commented
+  notifications Notification[] // Notifications from this comment
+
+  @@index([authorId, postId]) // Index for faster queries by author and post (for pagination)
+}
+
+// Like model: Represents a like on a post by a user.
+// Relations: Belongs to one User and one Post.
+// Unique constraint prevents duplicate likes.
+model Like {
+  id        String   @id @default(cuid()) // Unique like ID
+  createdAt DateTime @default(now()) // Like timestamp
+  updatedAt DateTime @updatedAt // Update timestamp
+  userId    String // Foreign key to User
+  postId    String // Foreign key to Post
+
+  // Relations
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade) // Liked post
+  author User @relation(fields: [userId], references: [id], onDelete: Cascade) // User who liked
+
+  @@unique([userId, postId]) // Ensures one like per user per post
+  @@index([userId, postId]) // Index for queries
+}
+
+// Followers model: Junction table for many-to-many follow relationship between Users.
+// Represents a follow action: follower follows following.
+// Relations: Links two Users (follower and following).
+model Followers {
+  id          String   @id @default(cuid()) // Unique follow ID
+  followingId String // ID of the user being followed
+  followerId  String // ID of the user doing the following
+  createdAt   DateTime @default(now()) // Follow timestamp
+  updatedAt   DateTime @updatedAt // Update timestamp
+
+  // Relations
+  following User @relation("Following", fields: [followingId], references: [id], onDelete: Cascade) // User being followed
+  follower  User @relation("Followers", fields: [followerId], references: [id], onDelete: Cascade) // User following
+
+  @@index([followingId, followerId]) // Index for queries by following/follower
+  @@index([followerId, followingId]) // Reverse index
+}
+
+// Notification model: Represents notifications sent to users.
+// Types: COMMENT, LIKE, FOLLOW.
+// Relations: Belongs to User (recipient), User (creator), optional Post/Comment.
+model Notification {
+  id        String   @id @default(cuid()) // Unique notification ID
+  content   String // Notification message
+  createdAt DateTime @default(now()) // Creation timestamp
+  updatedAt DateTime @updatedAt // Update timestamp
+  createrId String // ID of user who triggered the notification
+  userId    String // ID of user receiving the notification
+  postId    String? // Optional related post ID
+  commentId String? // Optional related comment ID
+  read      Boolean  @default(false) // Read status
+
+  notificationType NotificationType // Type of notification
+
+  // Relations
+  user    User     @relation("userNotifications", fields: [userId], references: [id], onDelete: Cascade) // Recipient
+  creater User     @relation("NotificationsCreated", fields: [createrId], references: [id], onDelete: Cascade) // Creator
+  post    Post?    @relation(fields: [postId], references: [id], onDelete: Cascade) // Related post (optional)
+  comment Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade) // Related comment (optional)
+}
+
+// Enum for notification types
+enum NotificationType {
+  COMMENT // Notification for a new comment
+  LIKE // Notification for a like
+  FOLLOW // Notification for a new follower
+}
