@@ -5,8 +5,7 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider   = "prisma-client"
-  output     = "../generated/prisma"
+  provider   = "prisma-client-js"
   engineType = "client"
 }
 
@@ -22,8 +21,9 @@ datasource db {
 // One-to-many with Notifications (received and created).
 model User {
   id        String   @id @default(cuid()) // Unique ID, auto-generated
-  username  String // User's display name
+  username  String? // User's display name
   email     String   @unique // Unique email for login
+  name      String? // User's display name
   clerkId   String   @unique // Clerk authentication ID
   image     String? // Profile image URL (optional)
   profile   String? // Profile description (optional)

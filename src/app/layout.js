@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import Navbar from "@/components/navbar";
 import { ClerkProvider } from "@clerk/nextjs";
+import Sidebar from "@/components/Sidebar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,13 +36,19 @@ export default function RootLayout({ children }) {
             <div className="min-h-screen">
               <Navbar />
 
-              <main className="py-8">
+              <main className="my-3">
                 {/* container to center the content */}
-                <div className="max-w-7xl mx-auto px-4">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <div className="hidden lg:block lg:col-span-3">sidebar</div>
+                <div className="max-w-7xl mx-auto">
+                  <div className="grid grid-cols-1 lg:grid-cols-12">
+                    <div className="hidden lg:block lg:col-span-3">
+                      <Sidebar />
+                    </div>
 
-                    <div className="lg:col-span-9">{children}</div>
+                    <div className="lg:col-span-6">{children}</div>
+
+                    <div className="hidden lg:block lg:col-span-3">
+                      <Sidebar />
+                    </div>
                   </div>
                 </div>
               </main>

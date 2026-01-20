@@ -1,11 +1,11 @@
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "generated/prisma/client";
-import { createPool } from "pg";
+import { PrismaClient } from "@prisma/client";
+import { Pool } from "pg";
 
 const connectionString = process.env.DATABASE_URL!;
 
 // Create a connection pool
-const pool = createPool({ connectionString });
+const pool = new Pool({ connectionString });
 
 // Create the Prisma Client with the adapter
 const adapter = new PrismaPg(pool);
