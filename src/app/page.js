@@ -1,13 +1,20 @@
-import Image from "next/image";
+"use client";
+import { useUser } from "@clerk/nextjs";
+import CreatePost from "../components/CreatePost";
+import WhoToFollow from "../components/WhoToFollow";
 
 export default function Home() {
+  const { user } = useUser();
+  if (!user) return null;
+
   return (
-    <div className="flex min-h-screen bg-zinc-50 dark:bg-black font-sans">
-      <main className="flex min-h-screen w-full flex-col items-center justify-between  bg-white dark:bg-black ">
-        <h1 className="text-4xl font-bold tracking-tight text-zinc-800 dark:text-zinc-300 sm:text-5xl">
-          Social App
-        </h1>
+    <div className="grid grid-cols-12 h-screen bg-white dark:bg-black">
+      <main className="col-span-8 gap-4 px-4 text-zinc-800 dark:text-zinc-300">
+        <CreatePost />
       </main>
+      <aside className="col-span-4">
+        <WhoToFollow />
+      </aside>
     </div>
   );
 }

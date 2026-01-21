@@ -9,7 +9,7 @@ import { Map, MapPin } from "lucide-react";
 
 const Sidebar = async () => {
   const authUser = await currentUser();
-  console.log("authUser", authUser);
+
   //   const user = getUserDetails(authUser.id);
   //   console.log("user", user);
 
@@ -23,10 +23,10 @@ export default Sidebar;
 
 export const UnauthenticatedSidebar = () => {
   return (
-    <Card>
+    <Card className="dark:bg-black">
       <CardContent>
         <SignedOut>
-          <div className="flex flex-col justify-center space-y-2 text-center">
+          <div className="flex flex-col justify-center dark:bg-black  space-y-2 text-center">
             <div className="mb-3 text-lg font-bold">Welcome Back!</div>
             <p className="py-6 text-gray-400">
               Login to access your profile and connect to others.
@@ -46,9 +46,8 @@ export const UnauthenticatedSidebar = () => {
 
 export const AuthenticatedSidebar = async ({ user }) => {
   const userDetails = await getUserDetails(user.id);
-  console.log("userDetails", userDetails);
   return (
-    <Card className="">
+    <Card className="dark:bg-black">
       <CardContent>
         <div className="flex w-full justify-center items-center flex-col space-y-3">
           <Avatar className="w-16 h-16 shadow-md">

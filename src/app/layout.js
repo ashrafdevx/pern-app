@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import Navbar from "@/components/navbar";
 import { ClerkProvider } from "@clerk/nextjs";
+import { Toaster } from "sonner";
 import Sidebar from "@/components/Sidebar";
 
 const geistSans = Geist({
@@ -39,21 +40,18 @@ export default function RootLayout({ children }) {
               <main className="my-3">
                 {/* container to center the content */}
                 <div className="max-w-7xl mx-auto">
-                  <div className="grid grid-cols-1 lg:grid-cols-12">
+                  <div className="grid grid-cols-1 dark:bg-black lg:grid-cols-12 py-3">
                     <div className="hidden lg:block lg:col-span-3">
                       <Sidebar />
                     </div>
 
-                    <div className="lg:col-span-6">{children}</div>
-
-                    <div className="hidden lg:block lg:col-span-3">
-                      <Sidebar />
-                    </div>
+                    <div className="lg:col-span-9">{children}</div>
                   </div>
                 </div>
               </main>
             </div>
           </ThemeProvider>
+          <Toaster position="top-center" />
         </body>
       </html>
     </ClerkProvider>

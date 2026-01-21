@@ -63,3 +63,15 @@ export const getUserDetails = async (userId) => {
     },
   });
 };
+
+// Get User Details In DB
+export const getDbUserId = async () => {
+  const { userId } = await auth();
+
+  if (!userId) throw new Error("Unauthenticated");
+
+  const user = await getUserDetails(userId);
+  if (!user) throw new Error("No user");
+
+  return user?.id;
+};

@@ -50,6 +50,7 @@ model User {
 model Post {
   id        String   @id @default(cuid()) // Unique post ID
   content   String // The post text/content
+  image     String? // Optional image URL for the post
   authorId  String // Foreign key to User
   author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade) // Author of the post
   createdAt DateTime @default(now()) // Post creation time
