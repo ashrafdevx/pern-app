@@ -1,21 +1,23 @@
-"use client";
+// import { Button } from "./ui/button";
+// import { Card } from "./ui/card";
+// import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
+// import { User } from "lucide-react";
+import { getRandomUser } from "@/actions/user.actions";
 
-import { Button } from "./ui/button";
-import { Card } from "./ui/card";
-import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
-import { User } from "lucide-react";
-
-export default function WhoToFollow() {
+export default async function WhoToFollow() {
   const suggestions = [
     { id: 1, name: "User One", username: "@userone" },
     { id: 2, name: "User Two", username: "@usertwo" },
     { id: 3, name: "User Three", username: "@userthree" },
   ];
 
+  const randomUser = await getRandomUser();
+
   return (
-    <Card className="p-6 bg-zinc-900  border-2 dark:bg-black">
+    <>
+      {/* <Card className="p-6 bg-zinc-900  border-2 dark:bg-black"> */}
       <h2 className="text-lg font-semibold text-white">Who to Follow</h2>
-      <div className="flex flex-col space-y-4">
+      {/* <div className="flex flex-col space-y-4">
         {suggestions.map((user) => (
           <div
             key={user.id}
@@ -39,7 +41,8 @@ export default function WhoToFollow() {
             </Button>
           </div>
         ))}
-      </div>
-    </Card>
+      </div> */}
+      {/* </Card> */}
+    </>
   );
 }

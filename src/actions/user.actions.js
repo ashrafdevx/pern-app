@@ -75,3 +75,46 @@ export const getDbUserId = async () => {
 
   return user?.id;
 };
+
+// Get Random User
+export const getRandomUser = async () => {
+  try {
+    const userId = await getDbUserId();
+
+    const randomUsers = await prisma.user.findMany({
+      where: {
+        AND: [
+          { NOT: { id: userId } },
+          {
+            NOT: {
+              followers: {
+                some: {
+                  followerId: userId,
+                },
+              },
+            },
+          },
+        ],
+      },
+      select: {
+        id: true,
+        username: true,
+        name: true,
+        image: true,
+        followers: true,
+        following: true,
+        _count: {
+          select: {
+            followers: true,
+            following: true,
+          },
+        },
+      },
+      take: 3,
+    });
+    return randomUsers;
+  } catch (error) {
+    console.log(error);
+    return [];
+  }
+};
