@@ -1,11 +1,15 @@
-"use client";
-import { useUser } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
+import { redirect } from "next/navigation";
 import CreatePost from "../components/CreatePost";
 import WhoToFollow from "../components/WhoToFollow";
 
-export default function Home() {
-  const { user } = useUser();
-  if (!user) return null;
+export default async function Home() {
+  const { userId } = await auth();
+
+  // Redirect to sign in if not authenticated
+  if (!userId) {
+    redirect("/");
+  }
 
   return (
     <div className="grid grid-cols-12 h-screen bg-white dark:bg-black">
