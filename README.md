@@ -34,9 +34,3 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-
-
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_ZW1pbmVudC1sYW1iLTM0LmNsZXJrLmFjY291bnRzLmRldiQ
-CLERK_SECRET_KEY=sk_test_lI75zwESH9QCxotVHVHXAs6sBQuv1iwTzFtSifJM2D
-DATABASE_URL=postgresql://neondb_owner:npg_MhQJjylTS15f@ep-cold-heart-ahodp2o2-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
