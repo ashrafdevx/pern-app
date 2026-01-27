@@ -1,3 +1,5 @@
+"use server";
+
 import { prisma } from "@/lib/prisma";
 import { auth, currentUser } from "@clerk/nextjs/server";
 
@@ -116,5 +118,61 @@ export const getRandomUser = async () => {
   } catch (error) {
     console.log(error);
     return [];
+  }
+};
+
+export const followUser = async (targetUserId) => {
+  try {
+    const userId = await getDbUserId();
+    if (!userId) throw new Error("Unauthenticated");
+    console.log("user ", userId === targetUserId);
+
+    if (userId === targetUserId) {
+      return { success: false, error: "You can't follow yourself" };
+    }
+    // Check if already following
+    const existingFollow = await prisma.followers.findFirst({
+      where: {
+        followerId: userId,
+        followingId: targetUserId,
+      },
+    });
+
+    if (existingFollow) {
+      // Unfollow
+      await prisma.followers.delete({
+        where: {
+          id: existingFollow.id,
+        },
+      });
+      return { success: true, action: "unfollowed" };
+    } else {
+      // Follow
+      // use transaction to ensure data integrity follow and notification
+      await prisma.$transaction([
+        prisma.followers.create({
+          data: {
+            followerId: userId,
+            followingId: targetUserId,
+          },
+        }),
+        prisma.notification.create({
+          data: {
+            userId: targetUserId, // recipient
+            createrId: userId, // follower
+            content: "started following you",
+            notificationType: "FOLLOW",
+          },
+        }),
+      ]);
+
+      return { success: true, action: "followed" };
+    }
+  } catch (error) {
+    console.log("followUser error", error);
+    return {
+      success: false,
+      error: error.message || "Failed to follow/unfollow user.",
+    };
   }
 };
